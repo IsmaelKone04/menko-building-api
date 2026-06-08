@@ -3,6 +3,7 @@
 *.md
 target/
 */target/
+!bootstrap/target/*.jar
 .mvn/
 logs/
 uploads/

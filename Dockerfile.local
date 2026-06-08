@@ -1,0 +1,27 @@
+FROM eclipse-temurin:21-jre-alpine
+
+LABEL org.opencontainers.image.title="Menko Building API" \
+      org.opencontainers.image.description="Plateforme de gestion de projets et chantiers BTP" \
+      org.opencontainers.image.vendor="Menko Building" \
+      org.opencontainers.image.version="1.0.0"
+
+RUN addgroup -S menko && adduser -S menko -G menko
+
+WORKDIR /app
+
+COPY --chown=menko:menko bootstrap/target/*.jar app.jar
+RUN mkdir -p logs uploads && chown -R menko:menko /app
+
+USER menko
+
+VOLUME ["/app/logs", "/app/uploads"]
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD wget --no-verbose --tries=1 --spider http://localhost:8080/actuator/health || exit 1
+
+ENTRYPOINT ["java", \
+  "-XX:+UseContainerSupport", \
+  "-XX:MaxRAMPercentage=75.0", \
+  "-Djava.security.egd=file:/dev/./urandom", \
+  "-jar", "app.jar"]
